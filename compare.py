@@ -13,6 +13,7 @@ HEADER_THRESHOLD = 0.09  # words at y < 9% of page height are the repeating page
 FOOTER_THRESHOLD = 0.96  # words at y > 96% of page height are footer
 LINE_GAP_THRESHOLD = 5   # points: words within this y-distance are on the same line
 PARA_GAP_POINTS = 8      # points: gap between line bottom and next line top triggers new paragraph
+SIMILARITY_THRESHOLD = 0.3  # min word-level ratio to treat a replace as a modify vs separate delete+insert
 
 
 def extract_items(pdf_path):
@@ -136,8 +137,13 @@ def compare(old_items, new_items):
         elif tag == 'replace':
             old_chunk = old_items[i1:i2]
             new_chunk = new_items[j1:j2]
-            for (pg, old_p), (_, new_p) in zip(old_chunk, new_chunk):
-                changes.append((pg, old_p, new_p))
+            for (old_pg, old_p), (new_pg, new_p) in zip(old_chunk, new_chunk):
+                ratio = difflib.SequenceMatcher(None, old_p.split(), new_p.split(), autojunk=False).ratio()
+                if ratio >= SIMILARITY_THRESHOLD:
+                    changes.append((old_pg, old_p, new_p))
+                else:
+                    changes.append((old_pg, old_p, None))
+                    changes.append((new_pg, None, new_p))
             for pg, para in old_chunk[len(new_chunk):]:
                 changes.append((pg, para, None))
             for pg, para in new_chunk[len(old_chunk):]:
