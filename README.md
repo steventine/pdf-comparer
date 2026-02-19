@@ -2,7 +2,9 @@
 
 Compares two versions of a PDF document and outputs a structured markdown report of all textual differences, page by page. Changed words are highlighted in bold. No summarization — every change is reported exactly as written.
 
-Written primarily using Claude Code
+This was created to help identify the exact differences between incremental revisions of the VEX IQ Robotics Game Manual (like <https://link.vex.com/docs/25-26/viqrc-mixandmatch-manual>)
+
+This project was written primarily using Claude Code
 
 ## Requirements
 
